@@ -16,5 +16,7 @@ public interface StudentService {
 	public List<Student> getAllStudent();
 
 	public void deleteStudent(int id);
+	
+	public byte[] generateStudentQRCode(int id);
 
 }

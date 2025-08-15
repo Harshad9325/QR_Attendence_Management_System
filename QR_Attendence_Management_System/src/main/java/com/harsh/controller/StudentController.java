@@ -1,18 +1,20 @@
 package com.harsh.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 
 import javax.management.AttributeNotFoundException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.harsh.exceptions.ResourceNOtFoundException;
@@ -20,7 +22,7 @@ import com.harsh.model.Student;
 import com.harsh.service.StudentService;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
+@RequestMapping("/api/students")
 public class StudentController {
 	@Autowired
 	private StudentService service;
@@ -63,6 +65,17 @@ public class StudentController {
 			return ResponseEntity.ok("Student deleted Succesfully...");
 		} else {
 			return ResponseEntity.status(404).body("Student not found with id:" + id);
+		}
+	}
+
+//get Student QR Code
+	@GetMapping(value = "/{id}/qrcode", produces = MediaType.IMAGE_PNG_VALUE)
+	public ResponseEntity<byte[]> getStudentQRCode(@PathVariable int id) {
+		try {
+			byte[] qrCode = service.generateStudentQRCode(id);
+			return ResponseEntity.ok(qrCode);
+		} catch (Exception e) {
+			return ResponseEntity.badRequest().body(e.getMessage().getBytes(StandardCharsets.UTF_8));
 		}
 	}
 }

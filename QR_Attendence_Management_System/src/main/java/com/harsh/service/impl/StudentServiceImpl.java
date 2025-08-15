@@ -9,12 +9,15 @@ import org.springframework.stereotype.Service;
 import com.harsh.exceptions.ResourceNOtFoundException;
 import com.harsh.model.Student;
 import com.harsh.repository.StudentRepo;
+import com.harsh.service.QRCodeService;
 import com.harsh.service.StudentService;
 
 @Service
 public class StudentServiceImpl implements StudentService {
 	@Autowired
 	private StudentRepo studentRepo;
+	@Autowired
+	private QRCodeService qrCodeService;
 
 // Save Student
 	@Override
@@ -53,6 +56,12 @@ public class StudentServiceImpl implements StudentService {
 	public void deleteStudent(int id) {
 		studentRepo.deleteById(id);
 
+	}
+// generateStudentQRCode
+	@Override
+	public byte[] generateStudentQRCode(int id) {
+		 Student student = studentRepo.findById(id).orElseThrow(() ->new ResourceNOtFoundException("Student", "id", id));
+	        return qrCodeService.generateQRCode(student);
 	}
 
 }
